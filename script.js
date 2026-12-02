@@ -65,20 +65,10 @@ async function fetchSanityData() {
             dList.replaceChildren(dFrag);
             mList.replaceChildren(mFrag);
 
-            // Re-attach mobile menu listeners for new links if needed
-            const mobileMenu = document.getElementById('mobile-menu');
-            const mobileMenuBtn = document.getElementById('mobile-menu-btn');
-            const mobileLinks = document.querySelectorAll('.mobile-link');
-            mobileLinks.forEach((link) => {
+            // Re-attach mobile menu listeners for new links
+            mList.querySelectorAll('.mobile-link').forEach((link) => {
               link.addEventListener('click', () => {
-                mobileMenu.classList.add('translate-x-full');
-                document.body.classList.remove('overflow-hidden');
-
-                // reset hamburger lines
-                const spans = mobileMenuBtn.querySelectorAll('span');
-                spans[0].style.transform = 'rotate(0) translate(0, 0)';
-                spans[1].style.opacity = '1';
-                spans[2].style.transform = 'rotate(0) translate(0, 0)';
+                if (isMenuOpen) toggleMenu();
               });
             });
           }
@@ -361,10 +351,10 @@ async function fetchSanityData() {
       }
     }
 
-    initSliders();
-
   } catch (error) {
     console.error('Error fetching event data:', error);
+  } finally {
+    initSliders();
   }
 }
 
@@ -519,22 +509,28 @@ if (merchForm) {
 
     const nameInput = document.getElementById('merch-name');
     const phoneInput = document.getElementById('merch-phone');
-    const emailInput = document.getElementById('merch-email');
+    const instagramInput = document.getElementById('merch-instagram');
+    const novaPoshtaInput = document.getElementById('merch-nova-poshta');
     const commentInput = document.getElementById('merch-comment');
     const nameError = document.getElementById('merch-name-error');
     const phoneError = document.getElementById('merch-phone-error');
-    const emailError = document.getElementById('merch-email-error');
+    const instagramError = document.getElementById('merch-instagram-error');
+    const novaPoshtaError = document.getElementById('merch-nova-poshta-error');
 
     // Clear previous errors
-    [nameInput, phoneInput, emailInput].forEach(el => el.classList.remove('border-red-500', 'ring-red-500'));
+    [nameInput, phoneInput, instagramInput, novaPoshtaInput].forEach(el => {
+      if (el) el.classList.remove('border-red-500', 'ring-red-500');
+    });
     if (nameError) nameError.classList.add('hidden');
     if (phoneError) phoneError.classList.add('hidden');
-    if (emailError) emailError.classList.add('hidden');
+    if (instagramError) instagramError.classList.add('hidden');
+    if (novaPoshtaError) novaPoshtaError.classList.add('hidden');
 
     const itemName = document.getElementById('merch-form-title').value;
     const name = nameInput.value.trim();
     const phone = phoneInput.value.trim();
-    const email = emailInput.value.trim();
+    const instagram = instagramInput.value.trim();
+    const novaPoshta = novaPoshtaInput.value.trim();
     const comment = commentInput.value.trim();
 
     // Validation
@@ -552,10 +548,16 @@ if (merchForm) {
       hasError = true;
     }
 
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!email || !emailRegex.test(email)) {
-      emailInput.classList.add('border-red-500', 'ring-red-500');
-      if (emailError) emailError.classList.remove('hidden');
+    const instagramRegex = /^@?[a-zA-Z0-9._]{1,30}$/;
+    if (!instagram || !instagramRegex.test(instagram)) {
+      instagramInput.classList.add('border-red-500', 'ring-red-500');
+      if (instagramError) instagramError.classList.remove('hidden');
+      hasError = true;
+    }
+
+    if (!novaPoshta) {
+      novaPoshtaInput.classList.add('border-red-500', 'ring-red-500');
+      if (novaPoshtaError) novaPoshtaError.classList.remove('hidden');
       hasError = true;
     }
 
@@ -584,7 +586,8 @@ if (merchForm) {
           itemName,
           name,
           phone,
-          email,
+          instagram,
+          novaPoshta,
           comment
         })
       });

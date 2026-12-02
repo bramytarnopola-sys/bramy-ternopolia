@@ -1,3 +1,9 @@
+const escapeHtml = (value) =>
+  String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+
 export default async (req, context) => {
   if (req.method !== "POST") {
     return new Response("Method not allowed", { status: 405 });
@@ -5,7 +11,7 @@ export default async (req, context) => {
 
   try {
     const data = await req.json();
-    const { name, phone, email, comment, itemName } = data;
+    const { name, phone, instagram, novaPoshta, comment, itemName } = data;
 
     const botToken = process.env.TELEGRAM_BOT_TOKEN;
     const chatId = process.env.TELEGRAM_CHAT_ID;
@@ -14,12 +20,17 @@ export default async (req, context) => {
       return new Response("Missing Telegram configuration", { status: 500 });
     }
 
-    const text = `🛍 **Нове замовлення мерчу!**\n\n` +
-                 `📦 **Товар:** ${itemName}\n` +
-                 `👤 **Ім'я та прізвище:** ${name}\n` +
-                 `📞 **Телефон:** ${phone}\n` +
-                 `📧 **Email:** ${email ? email : 'Не вказано'}\n` +
-                 `💬 **Коментар:**\n${comment ? comment : 'Не вказано'}`;
+    const formattedInstagram = instagram
+      ? (instagram.startsWith('@') ? instagram : `@${instagram}`)
+      : 'Не вказано';
+
+    const text = `🛍 <b>Нове замовлення мерчу!</b>\n\n` +
+                 `📦 <b>Товар:</b> ${escapeHtml(itemName)}\n` +
+                 `👤 <b>Ім'я та прізвище:</b> ${escapeHtml(name)}\n` +
+                 `📞 <b>Телефон:</b> ${escapeHtml(phone)}\n` +
+                 `📸 <b>Instagram:</b> ${escapeHtml(formattedInstagram)}\n` +
+                 `📮 <b>Нова Пошта:</b> ${escapeHtml(novaPoshta || 'Не вказано')}\n` +
+                 `💬 <b>Коментар:</b>\n${escapeHtml(comment || 'Не вказано')}`;
 
     const response = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
       method: "POST",
@@ -29,7 +40,7 @@ export default async (req, context) => {
       body: JSON.stringify({
         chat_id: chatId,
         text: text,
-        parse_mode: "Markdown",
+        parse_mode: "HTML",
       }),
     });
 
