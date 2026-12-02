@@ -16,7 +16,7 @@ export default async (req, context) => {
 
     const text = `🛍 **Нове замовлення мерчу!**\n\n` +
                  `📦 **Товар:** ${itemName}\n` +
-                 `👤 **Ім'я:** ${name}\n` +
+                 `👤 **Ім'я та прізвище:** ${name}\n` +
                  `📞 **Телефон:** ${phone}\n` +
                  `📧 **Email:** ${email ? email : 'Не вказано'}\n` +
                  `💬 **Коментар:**\n${comment ? comment : 'Не вказано'}`;

@@ -1,6 +1,11 @@
 import { client, urlFor } from './sanity.js';
 
-
+function preloadImage(url, onLoad) {
+  if (!url) return;
+  const img = new Image();
+  img.onload = () => onLoad(url);
+  img.src = url;
+}
 
 async function fetchSanityData() {
   try {
@@ -11,22 +16,30 @@ async function fetchSanityData() {
       if (homepage.header) {
         if (homepage.header.logoDesktop) {
           const dLogo = document.getElementById('header-logo-desktop');
-          if (dLogo) dLogo.src = urlFor(homepage.header.logoDesktop).url();
+          if (dLogo) {
+            preloadImage(urlFor(homepage.header.logoDesktop).url(), (url) => {
+              dLogo.src = url;
+            });
+          }
         }
         if (homepage.header.logoMobile) {
           const mLogo = document.getElementById('header-logo-mobile');
-          if (mLogo) mLogo.src = urlFor(homepage.header.logoMobile).url();
+          if (mLogo) {
+            preloadImage(urlFor(homepage.header.logoMobile).url(), (url) => {
+              mLogo.src = url;
+            });
+          }
         }
-        
+
         // Dynamic Navigation links
         if (homepage.header.navItems && homepage.header.navItems.length > 0) {
           const dList = document.getElementById('nav-desktop-list');
           const mList = document.getElementById('nav-mobile-list');
-          
+
           if (dList && mList) {
-            dList.innerHTML = '';
-            mList.innerHTML = '';
-            
+            const dFrag = document.createDocumentFragment();
+            const mFrag = document.createDocumentFragment();
+
             homepage.header.navItems.forEach(item => {
               if (item.text && item.link) {
                 // Desktop link
@@ -36,7 +49,7 @@ async function fetchSanityData() {
                 dLink.className = 'hover:opacity-70 transition-all duration-300 ease-in-out';
                 dLink.textContent = item.text;
                 dLi.appendChild(dLink);
-                dList.appendChild(dLi);
+                dFrag.appendChild(dLi);
 
                 // Mobile link
                 const mLi = document.createElement('li');
@@ -45,10 +58,13 @@ async function fetchSanityData() {
                 mLink.className = 'mobile-link hover:opacity-70';
                 mLink.textContent = item.text;
                 mLi.appendChild(mLink);
-                mList.appendChild(mLi);
+                mFrag.appendChild(mLi);
               }
             });
-            
+
+            dList.replaceChildren(dFrag);
+            mList.replaceChildren(mFrag);
+
             // Re-attach mobile menu listeners for new links if needed
             const mobileMenu = document.getElementById('mobile-menu');
             const mobileMenuBtn = document.getElementById('mobile-menu-btn');
@@ -57,7 +73,7 @@ async function fetchSanityData() {
               link.addEventListener('click', () => {
                 mobileMenu.classList.add('translate-x-full');
                 document.body.classList.remove('overflow-hidden');
-                
+
                 // reset hamburger lines
                 const spans = mobileMenuBtn.querySelectorAll('span');
                 spans[0].style.transform = 'rotate(0) translate(0, 0)';
@@ -91,21 +107,32 @@ async function fetchSanityData() {
         if (homepage.hero.description) document.getElementById('hero-desc').textContent = homepage.hero.description;
         if (homepage.hero.buttonText) document.getElementById('hero-btn').textContent = homepage.hero.buttonText;
         if (homepage.hero.buttonLink) document.getElementById('hero-btn').href = homepage.hero.buttonLink;
-        if (homepage.hero.backgroundImage && heroSection) heroSection.style.backgroundImage = `url(${urlFor(homepage.hero.backgroundImage).width(1920).url()})`;
+        if (homepage.hero.backgroundImage && heroSection) {
+          preloadImage(urlFor(homepage.hero.backgroundImage).width(1920).url(), (url) => {
+            heroSection.style.backgroundImage = `url(${url})`;
+          });
+        }
       }
-      
+
       if (homepage.about) {
         const aboutSection = document.getElementById('about');
         if (homepage.about.sectionId && aboutSection) aboutSection.id = homepage.about.sectionId;
         if (homepage.about.title) document.getElementById('about-title').textContent = homepage.about.title;
         if (homepage.about.description) document.getElementById('about-desc').textContent = homepage.about.description;
-        if (homepage.about.image) document.getElementById('about-img').src = urlFor(homepage.about.image).width(800).url();
+        if (homepage.about.image) {
+          const aboutImg = document.getElementById('about-img');
+          if (aboutImg) {
+            preloadImage(urlFor(homepage.about.image).width(800).url(), (url) => {
+              aboutImg.src = url;
+            });
+          }
+        }
       }
-      
+
       if (homepage.instagram) {
         if (homepage.instagram.text) document.getElementById('insta-text').textContent = homepage.instagram.text;
       }
-      
+
       if (homepage.projectsText) {
         const projectsSection = document.getElementById('projects');
         if (homepage.projectsText.sectionId && projectsSection) projectsSection.id = homepage.projectsText.sectionId;
@@ -120,7 +147,11 @@ async function fetchSanityData() {
         if (homepage.restore.description) document.getElementById('restore-desc').textContent = homepage.restore.description;
         if (homepage.restore.buttonText) document.getElementById('restore-btn').textContent = homepage.restore.buttonText;
         if (homepage.restore.buttonLink) document.getElementById('restore-btn').href = homepage.restore.buttonLink;
-        if (homepage.restore.backgroundImage && restoreSection) restoreSection.style.backgroundImage = `url(${urlFor(homepage.restore.backgroundImage).width(1920).url()})`;
+        if (homepage.restore.backgroundImage && restoreSection) {
+          preloadImage(urlFor(homepage.restore.backgroundImage).width(1920).url(), (url) => {
+            restoreSection.style.backgroundImage = `url(${url})`;
+          });
+        }
       }
 
       if (homepage.events) {
@@ -182,7 +213,11 @@ async function fetchSanityData() {
           if (homepage.support.mono.link) btn.href = homepage.support.mono.link;
           if (homepage.support.mono.text) btn.textContent = homepage.support.mono.text;
         }
-        if (homepage.support.backgroundImage && supportSection) supportSection.style.backgroundImage = `url(${urlFor(homepage.support.backgroundImage).width(1920).url()})`;
+        if (homepage.support.backgroundImage && supportSection) {
+          preloadImage(urlFor(homepage.support.backgroundImage).width(1920).url(), (url) => {
+            supportSection.style.backgroundImage = `url(${url})`;
+          });
+        }
       }
 
       if (homepage.footer) {
@@ -197,19 +232,19 @@ async function fetchSanityData() {
           const fbIcon = document.getElementById('footer-fb-icon');
           if (fbIcon) fbIcon.src = urlFor(homepage.footer.facebookIcon).width(100).url();
         }
-        
+
         if (homepage.footer.youtube) document.getElementById('footer-yt').href = homepage.footer.youtube;
         if (homepage.footer.youtubeIcon) {
           const ytIcon = document.getElementById('footer-yt-icon');
           if (ytIcon) ytIcon.src = urlFor(homepage.footer.youtubeIcon).width(100).url();
         }
-        
+
         if (homepage.footer.instagram) document.getElementById('footer-ig').href = homepage.footer.instagram;
         if (homepage.footer.instagramIcon) {
           const igIcon = document.getElementById('footer-ig-icon');
           if (igIcon) igIcon.src = urlFor(homepage.footer.instagramIcon).width(100).url();
         }
-        
+
         if (homepage.footer.copyright) document.getElementById('footer-copyright').textContent = homepage.footer.copyright;
         if (homepage.footer.privacy) {
           const p = document.getElementById('footer-privacy');
@@ -223,7 +258,7 @@ async function fetchSanityData() {
         }
       }
     }
-    
+
     if (projects && projects.length > 0) {
       const wrapper = document.getElementById('projects-wrapper-1');
       if (wrapper) {
@@ -289,7 +324,7 @@ async function fetchSanityData() {
     } else {
       if (wrapper) {
         wrapper.innerHTML = `
-          <div class="swiper-slide !w-full flex flex-col items-center justify-center p-8 lg:p-16 bg-[#EAE8E4] rounded-2xl border-2 border-dashed border-gray-400 text-black">
+          <div class="swiper-slide w-full flex flex-col items-center justify-center p-8 lg:p-16 bg-[#EAE8E4] rounded-2xl border-2 border-dashed border-gray-400 text-black">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 mx-auto mb-4 opacity-50" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
             </svg>
@@ -307,7 +342,7 @@ async function fetchSanityData() {
         wrapper.innerHTML = merchItems.map((item, index) => {
           if (item.image) {
             return `
-              <div class="swiper-slide relative cursor-pointer merch-slide aspect-[4/5] overflow-hidden" data-index="${index}">
+              <div class="swiper-slide relative cursor-pointer merch-slide aspect-4/5 overflow-hidden" data-index="${index}">
                 <img loading="lazy" src="${urlFor(item.image).width(1200).height(1500).format('webp').url()}" class="w-full h-full object-cover transition-transform duration-300 hover:scale-105" alt="${item.title || 'merch'}" />
                 ${item.title ? `<div class="absolute inset-0 bg-black/20 pointer-events-none"></div><p class="text-xl lg:text-3xl font-bold absolute bottom-2 lg:bottom-7 left-2 lg:left-7 right-2 lg:right-7 drop-shadow-md text-white pointer-events-none">${item.title}</p>` : ''}
               </div>
@@ -327,7 +362,7 @@ async function fetchSanityData() {
     }
 
     initSliders();
-    
+
   } catch (error) {
     console.error('Error fetching event data:', error);
   }
@@ -340,30 +375,30 @@ function openProjectModal(project) {
   const title = document.getElementById('project-modal-title');
   const desc = document.getElementById('project-modal-desc');
   const galleryWrapper = document.getElementById('project-modal-gallery');
-  
+
   if (!modal) return;
 
   title.textContent = project.title || '';
   desc.textContent = project.description || '';
-  
+
   // Build gallery (main image + gallery images)
   let images = [];
   if (project.image) images.push(project.image);
   if (project.gallery && Array.isArray(project.gallery)) {
     images = images.concat(project.gallery);
   }
-  
+
   galleryWrapper.innerHTML = images.map(img => `
     <div class="swiper-slide w-full h-full">
       <img loading="lazy" src="${urlFor(img).height(1600).format('webp').url()}" class="w-full h-full object-cover" alt="${project.title || 'Project Image'}">
     </div>
   `).join('');
-  
+
   // Initialize or update swiper
   if (modalGallerySwiper) {
     modalGallerySwiper.destroy(true, true);
   }
-  
+
   // Use Swiper global if available
   if (typeof Swiper !== 'undefined') {
     modalGallerySwiper = new Swiper('.modalGallerySlider', {
@@ -378,7 +413,7 @@ function openProjectModal(project) {
       },
     });
   }
-  
+
   // Show modal
   modal.classList.remove('hidden');
   modal.classList.add('flex');
@@ -386,11 +421,11 @@ function openProjectModal(project) {
   void modal.offsetWidth;
   modal.classList.remove('opacity-0');
   modal.classList.add('opacity-100');
-  
+
   const content = document.getElementById('project-modal-content');
   content.classList.remove('scale-95');
   content.classList.add('scale-100');
-  
+
   document.body.classList.add('overflow-hidden');
 }
 
@@ -403,21 +438,21 @@ function openMerchModal(item) {
   const desc = document.getElementById('merch-modal-desc');
   const galleryWrapper = document.getElementById('merch-modal-gallery');
   const formTitle = document.getElementById('merch-form-title');
-  
+
   if (!modal) return;
 
   title.textContent = item.title || '';
   price.textContent = item.price ? `${item.price} грн` : '';
   desc.textContent = item.description || '';
   if (formTitle) formTitle.value = item.title || 'Мерч без назви';
-  
+
   // Build gallery (main image + gallery images)
   let images = [];
   if (item.image) images.push(item.image);
   if (item.gallery && Array.isArray(item.gallery)) {
     images = images.concat(item.gallery);
   }
-  
+
   if (galleryWrapper) {
     galleryWrapper.innerHTML = images.map(img => `
       <div class="swiper-slide w-full h-full">
@@ -425,12 +460,12 @@ function openMerchModal(item) {
       </div>
     `).join('');
   }
-  
+
   // Initialize or update swiper
   if (merchGallerySwiper) {
     merchGallerySwiper.destroy(true, true);
   }
-  
+
   if (typeof Swiper !== 'undefined') {
     merchGallerySwiper = new Swiper('.merchGallerySlider', {
       loop: images.length > 1,
@@ -444,7 +479,7 @@ function openMerchModal(item) {
       },
     });
   }
-  
+
   // Reset form states
   const form = document.getElementById('merch-form');
   if (form) form.reset();
@@ -458,7 +493,7 @@ function openMerchModal(item) {
   }
   if (document.getElementById('merch-submit-loader')) document.getElementById('merch-submit-loader').classList.add('hidden');
   if (document.getElementById('merch-submit-text')) document.getElementById('merch-submit-text').classList.remove('hidden');
-  
+
   // Show modal
   modal.classList.remove('hidden');
   modal.classList.add('flex');
@@ -466,13 +501,13 @@ function openMerchModal(item) {
   void modal.offsetWidth;
   modal.classList.remove('opacity-0');
   modal.classList.add('opacity-100');
-  
+
   const content = document.getElementById('merch-modal-content');
   if (content) {
     content.classList.remove('scale-95');
     content.classList.add('scale-100');
   }
-  
+
   document.body.classList.add('overflow-hidden');
 }
 
@@ -481,7 +516,7 @@ const merchForm = document.getElementById('merch-form');
 if (merchForm) {
   merchForm.addEventListener('submit', async (e) => {
     e.preventDefault();
-    
+
     const nameInput = document.getElementById('merch-name');
     const phoneInput = document.getElementById('merch-phone');
     const emailInput = document.getElementById('merch-email');
@@ -489,19 +524,19 @@ if (merchForm) {
     const nameError = document.getElementById('merch-name-error');
     const phoneError = document.getElementById('merch-phone-error');
     const emailError = document.getElementById('merch-email-error');
-    
+
     // Clear previous errors
     [nameInput, phoneInput, emailInput].forEach(el => el.classList.remove('border-red-500', 'ring-red-500'));
     if (nameError) nameError.classList.add('hidden');
     if (phoneError) phoneError.classList.add('hidden');
     if (emailError) emailError.classList.add('hidden');
-    
+
     const itemName = document.getElementById('merch-form-title').value;
     const name = nameInput.value.trim();
     const phone = phoneInput.value.trim();
     const email = emailInput.value.trim();
     const comment = commentInput.value.trim();
-    
+
     // Validation
     let hasError = false;
     if (!name) {
@@ -509,35 +544,35 @@ if (merchForm) {
       if (nameError) nameError.classList.remove('hidden');
       hasError = true;
     }
-    
+
     const phoneRegex = /^[+]?[(]?[0-9]{3}[)]?[-\s.]?[0-9]{3}[-\s.]?[0-9]{4,6}$/;
     if (!phone || !phoneRegex.test(phone.replace(/\s+/g, ''))) {
       phoneInput.classList.add('border-red-500', 'ring-red-500');
       if (phoneError) phoneError.classList.remove('hidden');
       hasError = true;
     }
-    
+
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!email || !emailRegex.test(email)) {
       emailInput.classList.add('border-red-500', 'ring-red-500');
       if (emailError) emailError.classList.remove('hidden');
       hasError = true;
     }
-    
+
     if (hasError) return;
-    
+
     const submitText = document.getElementById('merch-submit-text');
     const submitLoader = document.getElementById('merch-submit-loader');
     const successMsg = document.getElementById('merch-submit-success');
     const errorMsg = document.getElementById('merch-submit-error');
-    
+
     submitText.classList.add('hidden');
     submitLoader.classList.remove('hidden');
     successMsg.classList.add('hidden');
     successMsg.classList.remove('flex');
     errorMsg.classList.add('hidden');
     errorMsg.classList.remove('flex');
-    
+
     try {
       // Відправляємо дані на нашу серверну функцію Netlify замість прямого API Telegram
       const response = await fetch('/.netlify/functions/telegram', {
@@ -553,7 +588,7 @@ if (merchForm) {
           comment
         })
       });
-      
+
       if (response.ok) {
         successMsg.classList.remove('hidden');
         successMsg.classList.add('flex');
@@ -589,7 +624,7 @@ const closeModal = () => {
     content.classList.remove('scale-100');
     content.classList.add('scale-95');
   }
-  
+
   setTimeout(() => {
     modal.classList.add('hidden');
     modal.classList.remove('flex');
@@ -608,7 +643,7 @@ const closeMerchModal = () => {
     content.classList.remove('scale-100');
     content.classList.add('scale-95');
   }
-  
+
   setTimeout(() => {
     merchModalObj.classList.add('hidden');
     merchModalObj.classList.remove('flex');
@@ -646,7 +681,7 @@ function initSliders() {
   document.querySelectorAll('.projectsSlider').forEach(sliderElement => {
     const wrapper = sliderElement.parentElement;
     const slideCount = sliderElement.querySelectorAll('.swiper-slide').length;
-    
+
     new Swiper(sliderElement, {
       // Swiper вимагає, щоб кількість слайдів була більшою за slidesPerView (у нас 3 на десктопі)
       loop: slideCount > 3,
