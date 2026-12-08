@@ -7,8 +7,8 @@ export default {
       name: 'image',
       title: 'Фото',
       type: 'image',
-      options: { hotspot: true },
-      validation: Rule => Rule.required(),
+      options: {hotspot: true},
+      validation: (Rule) => Rule.required(),
     },
     {
       name: 'order',
@@ -20,7 +20,7 @@ export default {
       name: 'title',
       title: 'Назва товару',
       type: 'string',
-      validation: Rule => Rule.required(),
+      validation: (Rule) => Rule.required(),
     },
     {
       name: 'description',
@@ -31,26 +31,30 @@ export default {
     {
       name: 'price',
       title: 'Ціна',
-      type: 'string',
-      description: 'Наприклад: "500 грн"',
+      type: 'number',
+      description: 'Наприклад: 500',
+      validation: (Rule) => Rule.required().positive().min(1),
     },
     {
       name: 'gallery',
       title: 'Галерея фотографій',
       type: 'array',
-      of: [{ type: 'image', options: { hotspot: true } }],
+      of: [{type: 'image', options: {hotspot: true}}],
       description: 'Додаткові фото для поп-апу',
-    }
+    },
   ],
   preview: {
     select: {
       media: 'image',
+      title: 'title',
+      price: 'price',
     },
     prepare(selection) {
       return {
-        title: 'Фото мерчу',
+        title: selection.title,
+        subtitle: selection.price ? `${selection.price} грн.` : 'Без ціни',
         media: selection.media,
       }
-    }
+    },
   },
 }
