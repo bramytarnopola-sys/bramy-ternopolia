@@ -297,19 +297,35 @@ async function fetchSanityData() {
     const wrapper = document.getElementById('future-events-wrapper');
     if (futureEventDocs && futureEventDocs.length > 0) {
       if (wrapper) {
-        wrapper.innerHTML = futureEventDocs.map(slide => `
-          <div class="swiper-slide">
-            <div class="relative">
-              <img loading="lazy" src="${slide.image ? urlFor(slide.image).height(800).format('webp').url() : ''}" class="w-full h-48 lg:h-93 object-cover" alt="event slide" />
-              <span class="text-lg lg:text-3xl font-bold absolute right-2 top-2 md:right-6 md:top-6">${slide.date || ''}</span>
-              <p class="text-lg lg:text-3xl font-bold absolute bottom-2 left-2 md:left-6 md:bottom-6">${slide.title || ''}</p>
-            </div>
-            <div class="flex flex-col gap-4 mt-4 lg:mt-0 lg:p-6 text-black">
-              <p class="text-lg lg:text-xl font-medium">${slide.description || ''}</p>
-              ${(slide.buttonLink || slide.buttonText) ? `<a href="${slide.buttonLink || '#'}" target="_blank" class="btn-primary-small bg-transparent text-center">${slide.buttonText || 'Зареєструватись'}</a>` : ''}
-            </div>
+        wrapper.innerHTML = futureEventDocs.map((slide, index) => `
+          <div class="swiper-slide h-auto!">
+            <article class="group future-event-card cursor-pointer h-full flex flex-col bg-[#EAE8E4] rounded-2xl overflow-hidden shadow-sm transition-shadow duration-300 hover:shadow-md" data-index="${index}">
+              <div class="relative w-full aspect-4/5 bg-white/60 overflow-hidden">
+                <img loading="lazy" src="${slide.image ? urlFor(slide.image).width(1200).format('webp').url() : ''}" class="w-full h-full object-contain transition-transform duration-300 group-hover:scale-[1.02]" alt="${slide.title || 'Анонс події'}" />
+                ${slide.date ? `<span class="bg-black/75 text-white backdrop-blur-sm text-sm lg:text-base font-bold px-3 pt-1 rounded-full absolute right-3 top-3">${slide.date}</span>` : ''}
+              </div>
+              <div class="flex flex-col flex-1 gap-3 p-5 lg:p-6 text-black">
+                ${slide.title ? `<h3 class="text-xl lg:text-2xl font-bold leading-snug text-black">${slide.title}</h3>` : ''}
+                ${slide.description ? `<p class="text-base lg:text-lg text-black/80 line-clamp-3">${slide.description}</p>` : ''}
+                <div class="mt-auto pt-2 flex flex-wrap items-center justify-between gap-3">
+                  <button type="button" class="future-event-more text-base font-bold underline underline-offset-4 hover:opacity-70 transition-opacity cursor-pointer">
+                    Детальніше
+                  </button>
+                  ${(slide.buttonLink || slide.buttonText) ? `<a href="${slide.buttonLink || '#'}" target="_blank" rel="noopener noreferrer" class="future-event-action btn-primary-small bg-transparent text-center">${slide.buttonText || 'Зареєструватись'}</a>` : ''}
+                </div>
+              </div>
+            </article>
           </div>
         `).join('');
+
+        wrapper.querySelectorAll('.future-event-card').forEach((card) => {
+          card.addEventListener('click', (e) => {
+            if (e.target.closest('.future-event-action')) return;
+            const idx = Number(card.getAttribute('data-index'));
+            const selectedEvent = futureEventDocs[idx];
+            if (selectedEvent) openFutureEventModal(selectedEvent);
+          });
+        });
       }
     } else {
       if (wrapper) {
@@ -356,6 +372,67 @@ async function fetchSanityData() {
   } finally {
     initSliders();
   }
+}
+
+function openFutureEventModal(eventItem) {
+  const dialog = document.getElementById('future-event-modal');
+  const img = document.getElementById('future-event-modal-image');
+  const dateEl = document.getElementById('future-event-modal-date');
+  const titleEl = document.getElementById('future-event-modal-title');
+  const descEl = document.getElementById('future-event-modal-desc');
+  const btnEl = document.getElementById('future-event-modal-btn');
+
+  if (!dialog) return;
+
+  if (img) {
+    img.src = eventItem.image ? urlFor(eventItem.image).width(1600).format('webp').url() : '';
+    img.alt = eventItem.title || 'Анонс події';
+  }
+
+  if (dateEl) {
+    if (eventItem.date) {
+      dateEl.textContent = eventItem.date;
+      dateEl.classList.remove('hidden');
+    } else {
+      dateEl.textContent = '';
+      dateEl.classList.add('hidden');
+    }
+  }
+
+  if (titleEl) titleEl.textContent = eventItem.title || '';
+  if (descEl) descEl.textContent = eventItem.description || '';
+
+  if (btnEl) {
+    if (eventItem.buttonLink || eventItem.buttonText) {
+      btnEl.href = eventItem.buttonLink || '#';
+      btnEl.textContent = eventItem.buttonText || 'Зареєструватись';
+      btnEl.classList.remove('hidden');
+    } else {
+      btnEl.classList.add('hidden');
+    }
+  }
+
+  if (!dialog.open) {
+    dialog.showModal();
+  }
+}
+
+// Fallback light-dismiss for browsers without native <dialog closedby="any"> (e.g. Safari)
+const futureEventDialog = document.getElementById('future-event-modal');
+if (futureEventDialog && !('closedBy' in HTMLDialogElement.prototype)) {
+  const isOutsideDialog = (e, dialog) => {
+    const r = dialog.getBoundingClientRect();
+    return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+  };
+  let pressedOutside = false;
+  futureEventDialog.addEventListener('pointerdown', (e) => {
+    pressedOutside = isOutsideDialog(e, futureEventDialog);
+  });
+  futureEventDialog.addEventListener('pointerup', (e) => {
+    if (pressedOutside && isOutsideDialog(e, futureEventDialog)) {
+      futureEventDialog.close();
+    }
+  });
 }
 
 let modalGallerySwiper = null;
