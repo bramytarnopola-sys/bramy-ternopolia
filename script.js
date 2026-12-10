@@ -427,14 +427,15 @@ function openMerchModal(item) {
   const price = document.getElementById('merch-modal-price');
   const desc = document.getElementById('merch-modal-desc');
   const galleryWrapper = document.getElementById('merch-modal-gallery');
+  const formId = document.getElementById('merch-form-id');
   const formTitle = document.getElementById('merch-form-title');
+  const submitBtn = document.getElementById('merch-submit-btn');
 
   if (!modal) return;
 
   title.textContent = item.title || '';
-  price.textContent = item.price ? `${item.price} грн` : '';
+  price.textContent = item.price ? `Благодійний внесок: ${item.price} грн` : '';
   desc.textContent = item.description || '';
-  if (formTitle) formTitle.value = item.title || 'Мерч без назви';
 
   // Build gallery (main image + gallery images)
   let images = [];
@@ -470,9 +471,16 @@ function openMerchModal(item) {
     });
   }
 
-  // Reset form states
+  // Reset form states first, then populate hidden item fields so reset() doesn't wipe them
   const form = document.getElementById('merch-form');
   if (form) form.reset();
+  if (formId) formId.value = item._id || '';
+  if (formTitle) formTitle.value = item.title || 'Мерч без назви';
+
+  const hasValidPrice = typeof item.price === 'number' && item.price > 0;
+  if (submitBtn) {
+    submitBtn.disabled = !hasValidPrice;
+  }
   if (document.getElementById('merch-submit-success')) {
     document.getElementById('merch-submit-success').classList.add('hidden');
     document.getElementById('merch-submit-success').classList.remove('flex');
@@ -501,7 +509,30 @@ function openMerchModal(item) {
   document.body.classList.add('overflow-hidden');
 }
 
-// Telegram form submission logic
+function redirectToLiqPayCheckout(checkoutUrl, data, signature) {
+  const form = document.createElement('form');
+  form.method = 'POST';
+  form.action = checkoutUrl;
+  form.acceptCharset = 'utf-8';
+  form.style.display = 'none';
+
+  const dataInput = document.createElement('input');
+  dataInput.type = 'hidden';
+  dataInput.name = 'data';
+  dataInput.value = data;
+
+  const signatureInput = document.createElement('input');
+  signatureInput.type = 'hidden';
+  signatureInput.name = 'signature';
+  signatureInput.value = signature;
+
+  form.appendChild(dataInput);
+  form.appendChild(signatureInput);
+  document.body.appendChild(form);
+  form.submit();
+}
+
+// LiqPay checkout form submission logic
 const merchForm = document.getElementById('merch-form');
 if (merchForm) {
   merchForm.addEventListener('submit', async (e) => {
@@ -526,7 +557,7 @@ if (merchForm) {
     if (instagramError) instagramError.classList.add('hidden');
     if (novaPoshtaError) novaPoshtaError.classList.add('hidden');
 
-    const itemName = document.getElementById('merch-form-title').value;
+    const itemId = document.getElementById('merch-form-id')?.value?.trim() || '';
     const name = nameInput.value.trim();
     const phone = phoneInput.value.trim();
     const instagram = instagramInput.value.trim();
@@ -535,6 +566,10 @@ if (merchForm) {
 
     // Validation
     let hasError = false;
+    if (!itemId) {
+      hasError = true;
+    }
+
     if (!name) {
       nameInput.classList.add('border-red-500', 'ring-red-500');
       if (nameError) nameError.classList.remove('hidden');
@@ -563,53 +598,101 @@ if (merchForm) {
 
     if (hasError) return;
 
+    const submitBtn = document.getElementById('merch-submit-btn');
     const submitText = document.getElementById('merch-submit-text');
     const submitLoader = document.getElementById('merch-submit-loader');
-    const successMsg = document.getElementById('merch-submit-success');
     const errorMsg = document.getElementById('merch-submit-error');
 
+    if (submitBtn) submitBtn.disabled = true;
     submitText.classList.add('hidden');
     submitLoader.classList.remove('hidden');
-    successMsg.classList.add('hidden');
-    successMsg.classList.remove('flex');
     errorMsg.classList.add('hidden');
     errorMsg.classList.remove('flex');
 
+    let isRedirecting = false;
     try {
-      // Відправляємо дані на нашу серверну функцію Netlify замість прямого API Telegram
-      const response = await fetch('/.netlify/functions/telegram', {
+      const response = await fetch('/.netlify/functions/create-payment', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          itemName,
+          itemId,
           name,
           phone,
           instagram,
           novaPoshta,
-          comment
-        })
+          comment,
+        }),
       });
 
       if (response.ok) {
-        successMsg.classList.remove('hidden');
-        successMsg.classList.add('flex');
-        merchForm.reset();
-      } else {
-        errorMsg.classList.remove('hidden');
-        errorMsg.classList.add('flex');
-        console.error('Telegram Function error:', await response.text());
+        const result = await response.json();
+        if (result.checkoutUrl && result.data && result.signature) {
+          isRedirecting = true;
+          redirectToLiqPayCheckout(result.checkoutUrl, result.data, result.signature);
+          return;
+        }
       }
+
+      errorMsg.classList.remove('hidden');
+      errorMsg.classList.add('flex');
+      console.error('Create payment error:', await response.text());
     } catch (err) {
       errorMsg.classList.remove('hidden');
       errorMsg.classList.add('flex');
       console.error('Fetch error:', err);
     } finally {
-      submitText.classList.remove('hidden');
-      submitLoader.classList.add('hidden');
+      if (!isRedirecting) {
+        if (submitBtn) submitBtn.disabled = false;
+        submitText.classList.remove('hidden');
+        submitLoader.classList.add('hidden');
+      }
     }
   });
+}
+
+// Handle return from LiqPay checkout (?payment=success&order=BT-...)
+(function handlePaymentReturn() {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('payment') !== 'success') return;
+
+  const orderId = params.get('order');
+  const dialog = document.getElementById('payment-success-modal');
+  const orderWrap = document.getElementById('payment-success-order-wrap');
+  const orderIdEl = document.getElementById('payment-success-order-id');
+
+  if (orderId && orderWrap && orderIdEl) {
+    orderIdEl.textContent = orderId;
+    orderWrap.classList.remove('hidden');
+  }
+
+  if (dialog && !dialog.open) {
+    dialog.showModal();
+  }
+
+  // Clean URL parameters so page refresh does not re-trigger the modal
+  const cleanUrl = window.location.pathname + window.location.hash;
+  window.history.replaceState({}, '', cleanUrl);
+})();
+
+// Fallback light-dismiss for browsers without native <dialog closedby="any"> (e.g. Safari)
+if (!('closedBy' in HTMLDialogElement.prototype)) {
+  const isOutsideDialog = (e, dialog) => {
+    const r = dialog.getBoundingClientRect();
+    return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+  };
+  for (const dialog of document.querySelectorAll('dialog[closedby="any"]')) {
+    let pressedOutside = false;
+    dialog.addEventListener('pointerdown', (e) => {
+      pressedOutside = isOutsideDialog(e, dialog);
+    });
+    dialog.addEventListener('pointerup', (e) => {
+      if (pressedOutside && isOutsideDialog(e, dialog)) {
+        dialog.close();
+      }
+    });
+  }
 }
 
 // Setup close modal listeners
