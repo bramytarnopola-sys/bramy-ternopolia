@@ -152,17 +152,17 @@ async function fetchSanityData() {
         if (homepage.events.gallery && homepage.events.gallery.length === 6) {
           const g = homepage.events.gallery;
           document.getElementById('events-gallery').innerHTML = `
-            <div class="flex flex-col gap-4 md:gap-6 h-112.5 md:h-175 lg:h-200">
-              <div class="h-[45%] w-full"><img loading="lazy" src="${urlFor(g[0]).height(800).format('webp').url()}" class="w-full h-full object-cover" alt="event" /></div>
-              <div class="h-[55%] w-full"><img loading="lazy" src="${urlFor(g[1]).height(1000).format('webp').url()}" class="w-full h-full object-cover" alt="event" /></div>
+            <div class="grid grid-rows-[45fr_55fr] gap-4 md:gap-6 h-112.5 md:h-175 lg:h-200">
+              <div class="min-h-0 overflow-hidden"><img loading="lazy" src="${urlFor(g[0]).height(800).format('webp').url()}" class="w-full h-full object-cover" alt="event" /></div>
+              <div class="min-h-0 overflow-hidden"><img loading="lazy" src="${urlFor(g[1]).height(1000).format('webp').url()}" class="w-full h-full object-cover" alt="event" /></div>
             </div>
-            <div class="flex flex-col gap-4 md:gap-6 h-112.5 md:h-175 lg:h-200">
-              <div class="h-[55%] w-full"><img loading="lazy" src="${urlFor(g[2]).height(1000).format('webp').url()}" class="w-full h-full object-cover" alt="event" /></div>
-              <div class="h-[45%] w-full"><img loading="lazy" src="${urlFor(g[3]).height(800).format('webp').url()}" class="w-full h-full object-cover" alt="event" /></div>
+            <div class="grid grid-rows-[55fr_45fr] gap-4 md:gap-6 h-112.5 md:h-175 lg:h-200">
+              <div class="min-h-0 overflow-hidden"><img loading="lazy" src="${urlFor(g[2]).height(1000).format('webp').url()}" class="w-full h-full object-cover" alt="event" /></div>
+              <div class="min-h-0 overflow-hidden"><img loading="lazy" src="${urlFor(g[3]).height(800).format('webp').url()}" class="w-full h-full object-cover" alt="event" /></div>
             </div>
-            <div class="col-span-2 md:col-span-1 flex flex-row md:flex-col gap-4 md:gap-6 h-62.5 md:h-175 lg:h-200">
-              <div class="w-1/2 md:w-full h-full md:h-[45%]"><img loading="lazy" src="${urlFor(g[4]).height(800).format('webp').url()}" class="w-full h-full object-cover" alt="event" /></div>
-              <div class="w-1/2 md:w-full h-full md:h-[55%]"><img loading="lazy" src="${urlFor(g[5]).height(1000).format('webp').url()}" class="w-full h-full object-cover" alt="event" /></div>
+            <div class="col-span-2 md:col-span-1 grid grid-cols-2 md:grid-cols-1 md:grid-rows-[45fr_55fr] gap-4 md:gap-6 h-62.5 md:h-175 lg:h-200">
+              <div class="min-h-0 min-w-0 overflow-hidden"><img loading="lazy" src="${urlFor(g[4]).height(800).format('webp').url()}" class="w-full h-full object-cover" alt="event" /></div>
+              <div class="min-h-0 min-w-0 overflow-hidden"><img loading="lazy" src="${urlFor(g[5]).height(1000).format('webp').url()}" class="w-full h-full object-cover" alt="event" /></div>
             </div>
           `;
         }

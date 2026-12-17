@@ -302,7 +302,7 @@
     <!-- Our events -->
     <section id="events" class="py-16 lg:py-28">
       <div
-        class="lg:container mx-auto mb-10 px-5 flex flex-col gap-6 lg:gap-10"
+        class="lg:container mx-auto px-5 flex flex-col gap-6 lg:gap-10"
       >
         <div class="flex flex-col gap-3 lg:gap-5">
           <h2 id="events-title" class="text-4xl font-ermilov uppercase">Наші події</h2>
@@ -313,66 +313,58 @@
         </div>
 
         <!-- Gallery -->
-        <div class="lg:container mx-auto">
-          <div id="events-gallery" class="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-6">
-            <!-- 1 col -->
-            <div
-              class="flex flex-col gap-4 md:gap-6 h-112.5 md:h-175 lg:h-200"
-            >
-              <div class="h-[45%] w-full">
-                <img loading="lazy"
-                  src="images/events/event-1.png"
-                  class="w-full h-full object-cover"
-                  alt="event 1"
-                />
-              </div>
-              <div class="h-[55%] w-full">
-                <img loading="lazy"
-                  src="images/events/event-4.png"
-                  class="w-full h-full object-cover"
-                  alt="event 2"
-                />
-              </div>
+        <div id="events-gallery" class="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-6">
+          <!-- 1 col -->
+          <div class="grid grid-rows-[45fr_55fr] gap-4 md:gap-6 h-112.5 md:h-175 lg:h-200">
+            <div class="min-h-0 overflow-hidden">
+              <img loading="lazy"
+                src="images/events/event-1.png"
+                class="w-full h-full object-cover"
+                alt="event 1"
+              />
             </div>
-
-            <!-- 2 col -->
-            <div
-              class="flex flex-col gap-4 md:gap-6 h-112.5 md:h-175 lg:h-200"
-            >
-              <div class="h-[55%] w-full">
-                <img loading="lazy"
-                  src="images/events/event-2.png"
-                  class="w-full h-full object-cover"
-                  alt="event 3"
-                />
-              </div>
-              <div class="h-[45%] w-full">
-                <img loading="lazy"
-                  src="images/events/event-5.png"
-                  class="w-full h-full object-cover"
-                  alt="event 4"
-                />
-              </div>
+            <div class="min-h-0 overflow-hidden">
+              <img loading="lazy"
+                src="images/events/event-4.png"
+                class="w-full h-full object-cover"
+                alt="event 2"
+              />
             </div>
+          </div>
 
-            <!-- 3 col -->
-            <div
-              class="col-span-2 md:col-span-1 flex flex-row md:flex-col gap-4 md:gap-6 h-62.5 md:h-175 lg:h-200"
-            >
-              <div class="w-1/2 md:w-full h-full md:h-[45%]">
-                <img loading="lazy"
-                  src="images/events/event-3.png"
-                  class="w-full h-full object-cover"
-                  alt="event 5"
-                />
-              </div>
-              <div class="w-1/2 md:w-full h-full md:h-[55%]">
-                <img loading="lazy"
-                  src="images/events/event-6.png"
-                  class="w-full h-full object-cover"
-                  alt="event 6"
-                />
-              </div>
+          <!-- 2 col -->
+          <div class="grid grid-rows-[55fr_45fr] gap-4 md:gap-6 h-112.5 md:h-175 lg:h-200">
+            <div class="min-h-0 overflow-hidden">
+              <img loading="lazy"
+                src="images/events/event-2.png"
+                class="w-full h-full object-cover"
+                alt="event 3"
+              />
+            </div>
+            <div class="min-h-0 overflow-hidden">
+              <img loading="lazy"
+                src="images/events/event-5.png"
+                class="w-full h-full object-cover"
+                alt="event 4"
+              />
+            </div>
+          </div>
+
+          <!-- 3 col -->
+          <div class="col-span-2 md:col-span-1 grid grid-cols-2 md:grid-cols-1 md:grid-rows-[45fr_55fr] gap-4 md:gap-6 h-62.5 md:h-175 lg:h-200">
+            <div class="min-h-0 min-w-0 overflow-hidden">
+              <img loading="lazy"
+                src="images/events/event-3.png"
+                class="w-full h-full object-cover"
+                alt="event 5"
+              />
+            </div>
+            <div class="min-h-0 min-w-0 overflow-hidden">
+              <img loading="lazy"
+                src="images/events/event-6.png"
+                class="w-full h-full object-cover"
+                alt="event 6"
+              />
             </div>
           </div>
         </div>
@@ -711,6 +703,11 @@
               <a href="mailto:bramy.tarnopola@gmail.com" class="underline hover:opacity-70 transition-opacity">bramy.tarnopola@gmail.com</a>
             </p>
           </div>
+          <p class="md:col-span-2 pt-2 border-t border-black/10">
+            <span class="font-bold text-black">Благодійний проєкт:</span>
+            Реставрація трьох об’єктів історичної спадщини Тернополя — цільова сума 350 000 грн, строк збору до 31.12.2028. Умови використання залишку коштів — у
+            <a href="/terms.html" class="underline hover:opacity-70 transition-opacity">Публічній оферті</a>.
+          </p>
         </div>
         <div class="flex flex-col md:flex-row justify-between gap-5">
           <p id="footer-copyright">© 2025 Громадська організація Брами Тернополя</p>
