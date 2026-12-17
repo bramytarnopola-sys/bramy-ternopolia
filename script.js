@@ -587,7 +587,11 @@ function openMerchModal(item) {
 }
 
 function redirectToLiqPayCheckout(checkoutUrl, data, signature) {
+  const existingForm = document.getElementById('liqpay-checkout-form');
+  if (existingForm) existingForm.remove();
+
   const form = document.createElement('form');
+  form.id = 'liqpay-checkout-form';
   form.method = 'POST';
   form.action = checkoutUrl;
   form.acceptCharset = 'utf-8';
@@ -728,6 +732,23 @@ if (merchForm) {
     }
   });
 }
+
+// Reset stuck spinner/disabled button when returning via browser Back button (bfcache)
+window.addEventListener('pageshow', () => {
+  const existingForm = document.getElementById('liqpay-checkout-form');
+  if (existingForm) existingForm.remove();
+
+  const submitBtn = document.getElementById('merch-submit-btn');
+  const submitText = document.getElementById('merch-submit-text');
+  const submitLoader = document.getElementById('merch-submit-loader');
+  const formId = document.getElementById('merch-form-id');
+
+  if (submitLoader) submitLoader.classList.add('hidden');
+  if (submitText) submitText.classList.remove('hidden');
+  if (submitBtn && formId?.value) {
+    submitBtn.disabled = false;
+  }
+});
 
 // Handle return from LiqPay checkout (?payment=success&order=BT-...)
 (function handlePaymentReturn() {
