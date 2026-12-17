@@ -95,9 +95,18 @@ export default {
       amount: 'amount',
     },
     prepare(selection) {
+      const statusLabels = {
+        pending: '⏳ Очікує оплати',
+        paid: '✅ Оплачено',
+        failed: '❌ Помилка оплати',
+        shipped: '📦 Відправлено',
+      }
+      const statusText = statusLabels[selection.status] || selection.status || 'Без статусу'
+      const amountText = selection.amount ? `${selection.amount} грн` : '—'
+
       return {
-        title: `${selection.orderId}, ${selection.customerName}`,
-        subtitle: `${selection.status}, ${selection.amount} грн.`,
+        title: `${selection.orderId || 'Без номера'} — ${selection.customerName || 'Без імені'}`,
+        subtitle: `${statusText} · ${amountText}`,
       }
     },
   },
