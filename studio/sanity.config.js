@@ -21,7 +21,8 @@ export default defineConfig({
             S.documentTypeListItem('project').title('Наші проєкти'),
             S.documentTypeListItem('futureEvent').title('Майбутні події'),
             S.documentTypeListItem('merchItem').title('Наш мерч'),
-
+            S.divider(),
+            S.documentTypeListItem('order').title('Замовлення мерчу'),
           ]),
     }),
     visionTool()
