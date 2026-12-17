@@ -6,6 +6,7 @@ import {
   type LiqPayCheckoutParams,
 } from './_lib/liqpay';
 import { getSanityServerClient } from './_lib/sanityServer';
+import { sendOrderTelegramMessage } from './_lib/telegram';
 
 interface CreatePaymentRequestBody {
   itemId?: unknown;
@@ -85,9 +86,32 @@ export default async (req: Request): Promise<Response> => {
       return jsonResponse({ error: 'Merch item has invalid price' }, 400);
     }
 
-    // 2. Створюємо унікальний номер і зберігаємо чернетку замовлення в Sanity
+    // 2. Генеруємо унікальний номер і надсилаємо повідомлення «НЕ ОПЛАЧЕНО» в Telegram (не блокує перехід на оплату)
     const orderId = `BT-${randomUUID().slice(0, 8).toUpperCase()}`;
+    const formattedInstagram = instagram.startsWith('@') ? instagram : `@${instagram}`;
+    const isSandbox = process.env.LIQPAY_SANDBOX === 'true';
 
+    let telegramMessageId: number | null = null;
+    try {
+      telegramMessageId = await sendOrderTelegramMessage(
+        {
+          orderId,
+          amount: item.price,
+          itemTitle: item.title,
+          customerName: name,
+          phone,
+          instagram: formattedInstagram,
+          novaPoshta,
+          comment,
+        },
+        'pending',
+        isSandbox,
+      );
+    } catch (tgError) {
+      console.error('Non-blocking Telegram pending notification error:', tgError);
+    }
+
+    // 3. Зберігаємо чернетку замовлення в Sanity
     await sanity.create({
       _type: 'order',
       orderId,
@@ -100,12 +124,13 @@ export default async (req: Request): Promise<Response> => {
       amount: item.price,
       customerName: name,
       phone,
-      instagram: instagram.startsWith('@') ? instagram : `@${instagram}`,
+      instagram: formattedInstagram,
       novaPoshta,
       comment,
+      ...(telegramMessageId !== null ? { telegramMessageId } : {}),
     });
 
-    // 3. Формуємо підписаний пакет даних для переходу на сторінку LiqPay
+    // 4. Формуємо підписаний пакет даних для переходу на сторінку LiqPay (без слова «Замовлення» у призначенні)
     const siteUrl = (process.env.SITE_URL || new URL(req.url).origin).replace(/\/+$/, '');
     const baseDescription =
       process.env.LIQPAY_DESCRIPTION?.trim() ||
@@ -117,14 +142,14 @@ export default async (req: Request): Promise<Response> => {
       action: 'pay',
       amount: item.price,
       currency: 'UAH',
-      description: `${baseDescription}. Замовлення ${orderId}`,
+      description: `${baseDescription} (${orderId})`,
       order_id: orderId,
       result_url: `${siteUrl}/?payment=success&order=${encodeURIComponent(orderId)}`,
       server_url: `${siteUrl}/.netlify/functions/liqpay-webhook`,
       language: 'uk',
     };
 
-    if (process.env.LIQPAY_SANDBOX === 'true') {
+    if (isSandbox) {
       liqpayParams.sandbox = 1;
     }
 

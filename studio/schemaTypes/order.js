@@ -86,6 +86,13 @@ export default {
       title: 'Номер ТТН',
       type: 'string',
     },
+    {
+      name: 'telegramMessageId',
+      title: 'ID повідомлення в Telegram',
+      type: 'number',
+      readOnly: true,
+      hidden: true,
+    },
   ],
   preview: {
     select: {
